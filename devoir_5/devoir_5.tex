@@ -1,0 +1,401 @@
+\documentclass[11pt]{article}
+
+\usepackage[french]{babel}
+
+\usepackage[T1]{fontenc}
+
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{xcolor}
+\usepackage[shortlabels]{enumitem}
+
+\usepackage[margin=2cm]{geometry}
+
+\usepackage{mathtools}
+\usepackage{siunitx}
+\usepackage{physics}
+
+\usepackage{tikz}
+\usepackage{hyperref}
+
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{listings}
+\usetikzlibrary{quantikz2,babel}
+
+\tikzset{qcircuit/.style={
+    column sep=.9cm,
+    row sep=0.7cm,
+    operator/.style={draw=black!80, line width=0.5pt, fill=gray!5, minimum height=0.7cm, minimum width=0.7cm},
+    phase/.style={draw=black!80, fill=black!20, circle, minimum size=4pt},
+    slice/.style={font=\footnotesize\itshape, color=gray!50, dashed}
+}}
+
+
+\DeclarePairedDelimiter\ceil{\lceil}{\rceil}
+\DeclarePairedDelimiter\floor{\lfloor}{\rfloor}
+
+
+\AtBeginDocument{\RenewCommandCopy\qty\SI}
+
+\makeatletter
+   \def\vhrulefill#1{\leavevmode\leaders\hrule\@height#1\hfill \kern\z@}
+\makeatother
+
+\newcommand{\moy}[1]{\langle #1 \rangle}
+\newcommand{\pDer}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\pDerd}[2]{\frac{\partial^2 #1}{\partial #2^2}}
+
+\newcounter{questioncounter}
+\newenvironment{question}[1]{
+\refstepcounter{questioncounter}
+\noindent\rule{0.05\textwidth}{1pt}\,\,\raisebox{-.3\ht\strutbox}{\textbf{Question \thequestioncounter \hspace{5mm} #1}}\,\,\vhrulefill{1pt}\par\vspace{0.4cm}
+}{\par}
+
+%======================================================
+%en-tete
+%======================================================
+\begin{document}
+\selectlanguage{french}
+\noindent{\Large Anthony Dubeau: Duba0207 } \hfill {\Large \today}\\
+{\Large Anthony Wroblewski: Wroa8915}
+
+
+\par\vspace{5mm}
+\begin{center}
+   {\Large IFT436 - Algorithmes et structures de données} \\ \vspace{5mm}
+   {\LARGE\sffamily Devoir \#5} \\ \vspace{5mm}
+\end{center}
+
+%======================================================
+%question 1
+%======================================================
+\begin{question}{Auto-correction d'espaces}
+\begin{enumerate}[label=(\alph*)]
+\item Pour savoir si le préfixe $S[1..i]$ peut être découpé en mots, on essaie toutes les positions possibles de la coupure juste avant le dernier mot. On note $j$ le nombre de caractères avant cette coupure. Pour chaque $j$, on vérifie si la partie gauche $S[1..j]$ peut être découpée en mots, ce que donne $B(j)$, et si la partie droite $S[j+1..i]$ forme un seul mot du dictionnaire $D$. Si ces deux tests sont vrais pour au moins une coupure, on peut ajouter le dernier mot à la décomposition du préfixe et conclure que $B(i)$ est vrai.
+
+On essaie $j=0,\ldots,i-1$ pour que le dernier mot soit non vide. Pour $j=0$, la partie gauche est vide et la partie droite est tout le préfixe $S[1..i]$. On pose $B(0)=\mathrm{vrai}$ puisque la chaîne vide se décompose en une suite vide de mots. Pour $1\le i\le n$, on obtient
+\[
+    \boxed{B(i)=\bigvee_{j=0}^{i-1}
+    \bigl(B(j)\land(S[j+1..i]\in D)\bigr).}
+\]
+
+Avec $S=\texttt{salutmonami}$, $D=\{\texttt{salut},\texttt{mon},\texttt{ami}\}$ et $B(0)=\mathrm{vrai}$, on fait varier $j$ de $0$ à $i-1$ pour chaque $i$. Chaque ligne calcule
+\[
+    B(j)\land [S[j+1..i]\in D].
+\]
+
+\textbf{Exemple à $i=5$.} On cherche à découper le préfixe \texttt{salut}.
+\begin{center}
+\begin{tabular}{r l l c l}
+\hline
+$j$ & $B(j)$ & $S[j+1..5]$ & Dans $D$ ? & Résultat du « et » \\
+\hline
+0 & vrai & \texttt{salut} & oui & \textbf{vrai} \\
+1 & faux & \texttt{alut}  & non & faux \\
+2 & faux & \texttt{lut}   & non & faux \\
+3 & faux & \texttt{ut}    & non & faux \\
+4 & faux & \texttt{t}     & non & faux \\
+\hline
+\end{tabular}
+\end{center}
+La ligne $j=0$ est vraie, donc $\boxed{B(5)=\mathrm{vrai}}$.
+
+\textbf{Exemple à $i=11$.} Le calcul de $B(8)$ donne aussi vrai en ajoutant \texttt{mon} au préfixe \texttt{salut}. Le tableau suivant montre comment ces valeurs sont réutilisées pour calculer $B(11)$.
+
+\begin{center}
+
+\begin{tabular}{r l l c l}
+\hline
+$j$ & $B(j)$ & $S[j+1..11]$ & Dans $D$ ? & Résultat du « et » \\
+\hline
+0  & vrai & \texttt{salutmonami} & non & faux \\
+1  & faux & \texttt{alutmonami}  & non & faux \\
+2  & faux & \texttt{lutmonami}   & non & faux \\
+3  & faux & \texttt{utmonami}    & non & faux \\
+4  & faux & \texttt{tmonami}     & non & faux \\
+5  & vrai & \texttt{monami}      & non & faux \\
+6  & faux & \texttt{onami}       & non & faux \\
+7  & faux & \texttt{nami}        & non & faux \\
+8  & vrai & \texttt{ami}         & oui & \textbf{vrai} \\
+9  & faux & \texttt{mi}          & non & faux \\
+10 & faux & \texttt{i}           & non & faux \\
+\hline
+\end{tabular}
+\end{center}
+La coupure $j=8$ suffit pour conclure que $B(11)=\mathrm{vrai}$. Elle permet d'ajouter \texttt{ami} à la décomposition \texttt{salut mon}.
+
+\item On applique la récurrence de (a) par des appels récursifs. La valeur \texttt{null} indique qu'une case n'a pas encore été calculée. Les valeurs \texttt{vrai} et \texttt{faux} sont toutes les deux mémorisées.
+
+\begin{lstlisting}[mathescape=true, literate={à}{{\`a}}1]
+fonction calculer_B(S, D)
+    n <- longueur(S)
+    B <- tableau d'indices 0 à n, initialise a null
+    B[0] <- vrai
+    retourner evaluer(n, S, D, B)
+fin
+
+fonction evaluer(i, S, D, B)
+    // B est partage entre les appels
+    si B[i] != null alors
+        retourner B[i]
+    fin
+
+    pour j de 0 à i-1 faire
+        si evaluer(j, S, D, B) = vrai alors
+            si S[j+1..i] $\in D$ alors
+                B[i] <- vrai
+                retourner B[i]
+            fin
+        fin
+    fin
+
+    B[i] <- faux
+    retourner B[i]
+fin
+\end{lstlisting}
+
+Tous les appels récursifs portent sur un indice $j<i$. Grâce au tableau partagé, chaqu'une case est calculée au plus une fois et les appels à une case déjà calculée coûtent $O(1)$. Sur l'ensemble des cases, on teste au plus $\sum_{i=1}^n i=O(n^2)$ coupures. Le test d'appartenance à $D$ coûte $O(1)$ par hypothèse. La copie éventuelle de chaque sous-chaîne coûte au plus $O(n)$, d'où un temps total de $O(n^3)$ dans le pire cas.
+
+\item On reconstruit la solution en partant de la fin de $S$. Si $B[n]$ est faux, on retourne \texttt{null}. Sinon, pour chaque préfixe $S[1..i]$ rencontré, on cherche une coupure $j<i$ qui justifie $B[i]=\mathrm{vrai}$. Il faut à la fois que $B[j]$ soit vrai et que le dernier mot $S[j+1..i]$ soit dans $D$. On ajoute ce mot au début de la liste, puis on poursuit sur le préfixe $S[1..j]$.
+
+\begin{lstlisting}[mathescape=true, literate={à}{{\`a}}1]
+fonction reconstruire(S, D, B)
+    n <- longueur(S)
+    si B[n] = faux alors
+        retourner null
+    fin
+
+    B[0] <- vrai
+    M <- liste vide
+    i <- n
+    tant que i > 0 faire
+        j <- i - 1
+        tant que B[j] != vrai ou S[j+1..i] $\notin D$ faire
+            j <- j - 1
+        fin
+        Ajouter S[j+1..i] au debut de M
+        i <- j
+    fin
+
+    retourner M
+fin
+\end{lstlisting}
+
+À chaque étape, la récurrence garantit qu'une coupure valide existe, puisque $B[i]$ est vrai. Le nouvel indice $j$ est strictement plus petit que $i$, donc on atteint le préfixe vide. Comme chaque mot est ajouté au début de la liste, la concaténation des mots retournés redonne $S$ dans le bon ordre.
+\end{enumerate}
+\end{question}
+
+
+%======================================================
+%question 2
+%======================================================
+\begin{question}{Un monde dystopique optimal}
+\begin{enumerate}[label=(\alph*)]
+\item On énumère tous les sous-ensembles $X\subseteq V$ en choisissant, pour chaque sommet, de l'inclure ou de l'exclure. Pour chaque $X$, on marque les sommets de $X$ et tous leurs voisins. Si tous les sommets sont marqués, $X$ est dominant et on compare son poids $\sum_{v\in X} f(v)$ au meilleur poids obtenu. On initialise le meilleur ensemble à $V$, qui est toujours dominant, puis on retourne l'ensemble dominant de poids minimum trouvé. Comme chaque sous-ensemble est examiné, un ensemble optimal est forcément considéré.
+
+\begin{lstlisting}[mathescape=true, literate={à}{{\`a}}1]
+fonction dominant_minimum(G = (V, E, f))
+    meilleur <- V
+    poids_min <- $\sum_{v \in V} f(v)$
+
+    pour chaque sous-ensemble X de V faire
+        couverts <- $\emptyset$
+        poids <- 0
+
+        pour chaque sommet v de X faire
+            poids <- poids + f(v)
+            Ajouter v à couverts
+            pour chaque voisin w de v faire
+                Ajouter w à couverts
+            fin
+        fin
+
+        si couverts = V et poids < poids_min alors
+            meilleur <- X
+            poids_min <- poids
+        fin
+    fin
+
+    retourner meilleur
+fin
+\end{lstlisting}
+
+Il y a $2^n$ sous-ensembles. Avec des listes d'adjacence, le marquage, la vérification et le calcul du poids prennent $O(n+m)$ par sous-ensemble, où $m=|E|$. Le temps total est donc $O(2^n(n+m))$, soit $O(2^n n^2)$ pour un graphe simple.
+
+
+\item On parcourt le chemin de gauche à droite. Une fois les $i$ premiers sommets traités, tous les sommets précédant $v_i$ doivent être dominés, car aucun sommet à venir ne peut les couvrir. Seul $v_i$ peut attendre que son voisin $v_{i+1}$ soit choisi. On garde donc trois poids minimaux pour le préfixe $G_i$.
+\begin{itemize}
+    \item $A_i$ lorsque $v_i$ est choisi.
+    \item $B_i$ lorsque $v_i$ est absent et déjà dominé par $v_{i-1}$.
+    \item $C_i$ lorsque $v_i$ est absent et attend d'être dominé par $v_{i+1}$.
+\end{itemize}
+Au premier sommet, on pose $A_1=f(v_1)$, $B_1=+\infty$ et $C_1=0$. Pour $i\ge 2$, les transitions sont
+\[
+    A_i=f(v_i)+\min(A_{i-1},B_{i-1},C_{i-1}),
+    \qquad B_i=A_{i-1},
+    \qquad C_i=B_{i-1}.
+\]
+Choisir $v_i$ permet de prolonger chacun des trois états, puisqu'il couvre $v_{i-1}$ si nécessaire. Si $v_i$ est absent et déjà dominé, $v_{i-1}$ doit être choisi. Si $v_i$ est absent et attend son voisin de droite, $v_{i-1}$ doit être absent et déjà dominé. Au dernier sommet, seuls $A_n$ et $B_n$ sont admissibles, car il n'y a plus de voisin à droite.
+
+\begin{lstlisting}[mathescape=true, literate={à}{{\`a}}1]
+fonction dominant_chemin(V = (v1, ..., vn), f)
+    si n = 0 alors
+        retourner 0
+    fin
+
+    A <- f(v1)
+    B <- $\infty$
+    C <- 0
+
+    pour i de 2 à n faire
+        nouveau_A <- f(vi) + min(A, B, C)
+        nouveau_B <- A
+        nouveau_C <- B
+        A <- nouveau_A
+        B <- nouveau_B
+        C <- nouveau_C
+    fin
+
+    retourner min(A, B)
+fin
+\end{lstlisting}
+
+Chaque itération calcule les trois nouveaux poid en temps constant. Le temps total est donc $O(n)$.
+\end{enumerate}
+\end{question}
+%======================================================
+%question 3
+%======================================================
+\begin{question}{Un monde dystopique optimal II}
+\begin{enumerate}[label=(\alph*)]
+\item On applique Floyd--Warshall au graphe $G$ pour obtenir la matrice finale $D$, où $D[v,x]=d(v,x)$ est le délai minimal de transmission de $v$ à $x$. Pour chaque sommet $v$, le maximum de la ligne $D[v,\cdot]$ donne le délai vers la caméra la plus éloignée de $v$. On choisit le sommet dont ce maximum est le plus petit.
+
+\begin{lstlisting}[mathescape=true]
+fonction centre_controle(G = (V, E, w))
+    D <- Floyd-Warshall(G)
+    meilleur_delai <- $\infty$
+    centre <- null
+
+    pour chaque sommet v de V faire
+        delai <- 0
+        pour chaque sommet x de V faire
+            delai <- max(delai, D[v, x])
+        fin
+
+        si delai < meilleur_delai alors
+            meilleur_delai <- delai
+            centre <- v
+        fin
+    fin
+
+    retourner centre
+fin
+\end{lstlisting}
+
+Comme chaque sommet est considéré, le sommet retourné minimise bien $\max_{x\in V}d(v,x)$. Floyd--Warshall calcule les distances en $O(n^3)$. Le parcours des $n$ lignes de $n$ entrées prend $O(n^2)$, donc le temps total est $O(n^3)$.
+
+
+
+\item On note $D$ la matrice des distances avant l'ajout de l'arête $uv$ de poids $1$. Comme tous les poids sont positifs, un plus court chemin ne contient pas de cycle. Il évite donc la nouvelle arête ou la traverse une seule fois, dans l'un des deux sens. Pour une paire fixée $(x,y)$, on compare les longueurs suivantes.
+\[
+    \begin{array}{ll}
+        d(x,y) & \text{sans utiliser la nouvelle arête},\\
+        d(x,u)+1+d(v,y) & \text{en traversant de $u$ vers $v$},\\
+        d(x,v)+1+d(u,y) & \text{en traversant de $v$ vers $u$}.
+    \end{array}
+\]
+Dans les deux derniers cas, le départ reste $x$ et l'arrivée reste $y$. La traversée coûte $1$ dans les deux sens, mais ses points d'entrée et de sortie changent. Par exemple, si $x$ est proche de $u$ et $y$ de $v$, le trajet qui entre par $u$ peut être plus court. \\
+
+Chaque longueur proposée correspond à un trajet dans le nouveau graphe, donc elle est au moins égale à $d_{uv}(x,y)$. Réciproquement, un plus court chemin appartient à l'un des trois cas. Ses portions dans l'ancien graphe ont des longueurs au moins égales aux distances correspondantes dans $D$. Ainsi, le minimum des trois valeurs est exactement $d_{uv}(x,y)$.
+
+\begin{lstlisting}[mathescape=true]
+fonction ajouter_liaison(V, D, u, v)
+    D_nouv <- nouvelle matrice de distances
+    pour chaque sommet x de V faire
+        pour chaque sommet y de V faire
+            via_uv <- D[x,u] + 1 + D[v,y]
+            via_vu <- D[x,v] + 1 + D[u,y]
+            D_nouv[x,y] <- min(D[x,y], via_uv, via_vu)
+        fin
+    fin
+
+    retourner D_nouv
+fin
+\end{lstlisting}
+
+Chaque case prend $O(1)$ à calculer à partir des distances déjà connues. Les deux boucles parcourent les $n^2$ paires ordonnées, donc le temps total est $O(n^2)$.
+\end{enumerate}
+\end{question}
+\clearpage
+%======================================================
+%question 4
+%======================================================
+\begin{question}{algorithmes probabilistes}
+\begin{enumerate}[label=(\alph*)]
+\item Soit $T$ le nombre d'appels à \texttt{execFonctionBidon}. Si l'entier tiré est $k$, la boucle effectue exactement $k$ appels. Comme le tirage est uniforme sur $\{1,\ldots,n\}$, on a $\Pr(T=k)=1/n$ pour tout $k$ de $1$ à $n$. L'espérance vaut donc
+\[
+    \mathbb{E}[T]
+    =\sum_{k=1}^{n} k\,\Pr(T=k)
+    =\frac{1}{n}\sum_{k=1}^{n}k
+    =\frac{1}{n}\,\frac{n(n+1)}{2}
+    =\boxed{\frac{n+1}{2}}.
+\]\\
+
+\item On lance la pièce au plus $n$ fois et on s'arrête au premier $0$. Si le $k$-ième lancer donne $1$, on exécute un bloc de $2^k$ appels à une fonction de coût constant.
+
+\begin{lstlisting}[mathescape=true, literate={à}{{\`a}}1]
+fonction cout_exponentiel(n)
+    pour k de 1 à n faire
+        si lancerPiece() = 0 alors
+            retourner
+        fin
+        pour i de 1 à $2^k$ faire
+            execFonctionBidon()
+        fin
+    fin
+fin
+\end{lstlisting}
+
+Soit $T$ le rang du premier $0$ dans une suite de lancers indépendants que l'on pourrait poursuivre indéfiniment. Pour avoir $T=k$, les $k-1$ premiers résultats doivent être des $1$, et le $k$-ième doit être un $0$. Ainsi,
+\[
+    \Pr(T=k)=\left(\frac12\right)^{k-1}\frac12=2^{-k},
+    \qquad k\ge1.
+\]
+Donc $T$ suit une loi géométrique de paramètre $1/2$. L'algorithme fait $\min(T,n)$ lancers. Pour $1\le k\le n$, le bloc de taille $2^k$ est exécuté si les $k$ premiers résultats sont des $1$, soit lorsque $T>k$. Cet événement a une probabilité $2^{-k}$.
+
+Si $N$ est le nombre total d'appels à \texttt{execFonctionBidon}, la linéarité de l'espérance donne
+\[
+    \mathbb{E}[N]=\sum_{k=1}^n 2^k\Pr(T>k)
+    =\sum_{k=1}^n 2^k 2^{-k}=n.
+\]
+Les lancers ajoutent au plus $O(n)$ et le coût des boucles internes est proportionnel au nombre d'appels. Le temps espéré est donc $\Theta(n)$, en particulier $O(n)$.
+
+Dans le pire cas, les $n$ lancers donnent tous $1$. Ce scénario a une probabilité $2^{-n}>0$ et tous les blocs sont alors exécutés. Le nombre d'appels vaut
+\[
+    2+4+\cdots+2^n=2^{n+1}-2.
+\]
+C'est le nombre maximal d'appels, puisque chaque bloc s'exécute au plus une fois. Le temps dans le pire cas est donc $\Theta(2^n)$, en particulier $\Omega(2^n)$.\\
+\clearpage
+\item Pour chaque arête $e=\{u,v\}$, on définit l'indicatrice $X_e$, qui vaut $1$ si $u$ et $v$ sont dans deux ensembles différents et $0$ sinon. L'arête traverse la coupe si $u\in A$ et $v\in B$, ou si $u\in B$ et $v\in A$. Ces deux cas sont disjoints et les choix des deux sommets sont indépendants. Ainsi,
+\[
+    \mathbb{E}[X_e]=\Pr(X_e=1)
+    =\frac12\cdot\frac12+\frac12\cdot\frac12=\frac12.
+\]
+Comme $X=\sum_{e\in E}X_e$, la linéarité de l'espérance donne
+\[
+    \mathbb{E}[X]=\sum_{e\in E}\mathbb{E}[X_e]
+    =\sum_{e\in E}\frac12
+    =\boxed{\frac m2}.
+\]
+\end{enumerate}
+\end{question}
+
+\bibliographystyle{apsrev4-2}
+\bibliography{references}
+\end{document}
